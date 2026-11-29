@@ -6,7 +6,7 @@ namespace ProceduralClouds.Rendering.LowPoly
     public struct LowPolyCloudSettings
     {
         // Two levels keep a 32-puff cloud at 30720 vertices, inside the 16-bit mesh index range.
-        private const int MaxSubdivisions = 2;
+        internal const int MaxSubdivisions = 2;
         private const float MaxDisplacementStrength = 0.5f;
         private const float MinNoiseScale = 0.1f;
         private const int MaxDisplacementOctaves = 4;
