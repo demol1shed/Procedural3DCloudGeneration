@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e04b977ff2d0dd28296b077907b8d3b6, type: 3}
+  m_Name: LowPoly_Default
+  m_EditorClassIdentifier: ProceduralClouds.Runtime::ProceduralClouds.Runtime.Config.LowPolyStyleProfile
+  material: {fileID: 2100000, guid: 108b3110188b902e3a860a25f3a22170, type: 2}
+  subdivisions: 1
+  noiseSeed: 99
+  displacementStrength: 0.18
+  displacementNoiseScale: 25
+  displacementOctaves: 2
+  bottomSmoothing: 0.25
+  topColor: {r: 1, g: 0.96, b: 0.9, a: 1}
+  bottomColor: {r: 0.55, g: 0.62, b: 0.75, a: 1}
