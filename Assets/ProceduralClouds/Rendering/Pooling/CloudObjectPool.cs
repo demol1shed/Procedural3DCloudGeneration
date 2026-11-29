@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace ProceduralClouds.Rendering.Pooling
 {
@@ -62,8 +61,8 @@ namespace ProceduralClouds.Rendering.Pooling
         {
             for (var i = 0; i < slots.Count; i++)
             {
-                Release(slots[i].GameObject);
-                Release(slots[i].Mesh);
+                ProceduralResource.Release(slots[i].GameObject);
+                ProceduralResource.Release(slots[i].Mesh);
             }
 
             slots.Clear();
@@ -88,18 +87,6 @@ namespace ProceduralClouds.Rendering.Pooling
                     (slots[i], slots[target]) = (slots[target], slots[i]);
                     return;
                 }
-            }
-        }
-
-        private static void Release(Object target)
-        {
-            if (Application.isPlaying)
-            {
-                Object.Destroy(target);
-            }
-            else
-            {
-                Object.DestroyImmediate(target);
             }
         }
     }
