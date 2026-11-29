@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0803790c1f9cfe891a5b8d8e62e8ba82, type: 3}
+  m_Name: CloudSky_Default
+  m_EditorClassIdentifier: ProceduralClouds.Runtime::ProceduralClouds.Runtime.Config.CloudSkyConfig
+  seed: 1234
+  boundsSize: {x: 1000, y: 150, z: 1000}
+  condensationBaseAltitude: 120
+  edgeFadeWidth: 100
+  minSeparation: 110
+  coverage: 0.55
+  noiseCells: 3
+  noiseOctaves: 3
+  maxCloudCount: 64
+  puffCountMin: 5
+  puffCountMax: 10
+  puffRadiusMin: 12
+  puffRadiusMax: 28
+  clusterSpread: 0.8
+  bottomSinkRatio: 0.3
+  windHeadingDegrees: 60
+  windSpeed: 8
