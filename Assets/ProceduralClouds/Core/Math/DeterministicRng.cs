@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace ProceduralClouds.Core.Math
 {
     /// <summary>
@@ -45,5 +47,15 @@ namespace ProceduralClouds.Core.Math
         /// <summary>Uniform integer in [min, maxExclusive). Multiply-shift maps 32 bits onto the span.</summary>
         public int Range(int min, int maxExclusive) =>
             min + (int)(((ulong)NextUInt() * (ulong)(maxExclusive - min)) >> 32);
+
+        /// <summary>Reorders the items in place (Fisher-Yates).</summary>
+        public void Shuffle<T>(IList<T> items)
+        {
+            for (var i = items.Count - 1; i > 0; i--)
+            {
+                var j = Range(0, i + 1);
+                (items[i], items[j]) = (items[j], items[i]);
+            }
+        }
     }
 }

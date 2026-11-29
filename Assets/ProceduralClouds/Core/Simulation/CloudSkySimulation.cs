@@ -73,7 +73,7 @@ namespace ProceduralClouds.Core.Simulation
             sampler.Sample(size.x, size.y, settings.MinSeparation, ref rng, candidates);
 
             // Random order, so the cloud cap does not favour the region the sampler started in.
-            Shuffle(candidates, ref rng);
+            rng.Shuffle(candidates);
 
             // Candidates do not depend on coverage, so changing it adds or removes clouds
             // without reshaping the ones that stay.
@@ -118,15 +118,6 @@ namespace ProceduralClouds.Core.Simulation
                 var position = LifecycleUpdater.WrapPosition(clouds[i].AnchorPosition + windOffset, size);
                 var fade = LifecycleUpdater.ComputeEdgeFade(position, size, edgeFadeWidth);
                 clouds[i] = clouds[i].WithMotion(Bounds.ToWorld(position), fade);
-            }
-        }
-
-        private static void Shuffle(List<Vector2> points, ref DeterministicRng rng)
-        {
-            for (var i = points.Count - 1; i > 0; i--)
-            {
-                var j = rng.Range(0, i + 1);
-                (points[i], points[j]) = (points[j], points[i]);
             }
         }
     }
