@@ -16,16 +16,16 @@ MonoBehaviour:
   boundsSize: {x: 1000, y: 150, z: 1000}
   condensationBaseAltitude: 120
   edgeFadeWidth: 100
-  minSeparation: 110
-  coverage: 0.55
+  minSeparation: 165
+  coverage: 0.52
   noiseCells: 3
   noiseOctaves: 3
   maxCloudCount: 64
-  puffCountMin: 5
+  puffCountMin: 8
   puffCountMax: 10
-  puffRadiusMin: 12
-  puffRadiusMax: 28
-  clusterSpread: 0.8
-  bottomSinkRatio: 0.3
-  windHeadingDegrees: 60
-  windSpeed: 8
+  puffRadiusMin: 24
+  puffRadiusMax: 36
+  clusterSpread: 1
+  bottomSinkRatio: 0.265
+  windHeadingDegrees: 105
+  windSpeed: 28.8
