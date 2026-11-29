@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using ProceduralClouds.Core.Environment;
@@ -96,9 +97,9 @@ namespace ProceduralClouds.Tests.EditMode
                 Assert.That(rock.Scale, Is.InRange(settings.RockSizeMin, settings.RockSizeMax));
             }
 
-            ToroidalAssert.PointsAreSeparated(
-                layout.Trees.Select(tree => new Vector2(tree.Position.x + half, tree.Position.z + half)).ToList(),
-                new Vector2(settings.Size, settings.Size), settings.TreeMinSeparation);
+            var area = new Vector2(settings.Size, settings.Size);
+            ToroidalAssert.PointsAreSeparated(ToArea(layout.Trees, half), area, settings.TreeMinSeparation);
+            ToroidalAssert.PointsAreSeparated(ToArea(layout.Rocks, half), area, settings.RockMinSeparation);
         }
 
         [Test]
@@ -113,6 +114,9 @@ namespace ProceduralClouds.Tests.EditMode
             Assert.That(layout.Trees.Count, Is.EqualTo(7));
             Assert.That(layout.Rocks.Count, Is.EqualTo(3));
         }
+
+        private static List<Vector2> ToArea(IReadOnlyList<ScatterInstance> instances, float half) => instances
+            .Select(item => new Vector2(item.Position.x + half, item.Position.z + half)).ToList();
 
         private static EnvironmentLayout Generate(EnvironmentSettings settings)
         {

@@ -12,7 +12,7 @@ namespace ProceduralClouds.Core.Environment
         private const int MaxMountainNoiseCells = 32;
         private const float MinSharpness = 0.5f;
         private const float MaxSharpness = 6f;
-        private const float MaxSamplesPerAxis = 200f;
+        private const float MaxSeparationsPerSide = 200f;
         private const float MinObjectSize = 0.1f;
         private const int TreeCountLimit = 10000;
         private const int RockCountLimit = 2000;
@@ -62,8 +62,8 @@ namespace ProceduralClouds.Core.Environment
             result.MountainNoiseCells = Mathf.Clamp(MountainNoiseCells, 1, MaxMountainNoiseCells);
             result.MountainSharpness = Mathf.Clamp(MountainSharpness, MinSharpness, MaxSharpness);
 
-            // Bounds the sampler's grid and point count, whatever the terrain size.
-            var minSeparation = result.Size / MaxSamplesPerAxis;
+            // Bounds the number of placement candidates, whatever the terrain size.
+            var minSeparation = result.Size / MaxSeparationsPerSide;
             result.TreeMinSeparation = Mathf.Max(TreeMinSeparation, minSeparation);
             result.RockMinSeparation = Mathf.Max(RockMinSeparation, minSeparation);
 
