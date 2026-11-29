@@ -89,7 +89,6 @@ namespace ProceduralClouds.Rendering.LowPoly
             return height * t * (2f - t);
         }
 
-        // Every face gets its own three vertices, so recalculated normals stay flat.
         private static void AppendSplitFaces(ReadOnlySpan<Vector3> shell, IReadOnlyList<int> faces, float cloudTop,
             in LowPolyCloudSettings settings, List<Vector3> vertices, List<Color32> colors, List<int> triangles)
         {
@@ -101,18 +100,8 @@ namespace ProceduralClouds.Rendering.LowPoly
                 var height = (a.y + b.y + c.y) / 3f;
                 Color32 color = Color.Lerp(settings.BottomColor, settings.TopColor, height / cloudTop);
 
-                AppendVertex(a, color, vertices, colors, triangles);
-                AppendVertex(b, color, vertices, colors, triangles);
-                AppendVertex(c, color, vertices, colors, triangles);
+                FlatTriangle.Append(a, b, c, color, vertices, colors, triangles);
             }
-        }
-
-        private static void AppendVertex(Vector3 position, Color32 color, List<Vector3> vertices,
-            List<Color32> colors, List<int> triangles)
-        {
-            triangles.Add(vertices.Count);
-            vertices.Add(position);
-            colors.Add(color);
         }
     }
 }
