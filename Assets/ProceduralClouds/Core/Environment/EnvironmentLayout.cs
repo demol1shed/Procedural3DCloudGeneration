@@ -17,10 +17,12 @@ namespace ProceduralClouds.Core.Environment
         private const int ForestOctaves = 3;
         private const float ForestSlice = 0.5f;
 
+        // Room left in each placement cell beyond the separation is what the objects can wander in.
+        private const float CellToSeparation = 1.6f;
+
         private readonly List<ScatterInstance> trees = new List<ScatterInstance>();
         private readonly List<ScatterInstance> rocks = new List<ScatterInstance>();
         private readonly List<Vector2> candidates = new List<Vector2>();
-        private readonly PoissonSampler sampler = new PoissonSampler();
         private readonly NoiseField noise = new NoiseField(0);
 
         public TerrainHeightField Terrain { get; } = new TerrainHeightField();
@@ -84,13 +86,30 @@ namespace ProceduralClouds.Core.Environment
             }
         }
 
-        // Fills the candidate list in random order, so a count limit does not favour one region, and
-        // returns the seed the instances derive theirs from.
+        // Fills the candidate list with one jittered point per grid cell, in random order so a count limit
+        // does not favour one region, and returns the seed the instances derive theirs from. The clouds'
+        // Poisson sampler is far too slow for the tens of thousands of points a terrain needs.
         private int Scatter(in EnvironmentSettings settings, int stream, float minSeparation)
         {
             var streamSeed = DeterministicRng.Hash(settings.Seed, stream);
             var rng = new DeterministicRng(streamSeed);
-            sampler.Sample(settings.Size, settings.Size, minSeparation, ref rng, candidates);
+            var cells = Mathf.Max(1, Mathf.FloorToInt(settings.Size / (minSeparation * CellToSeparation)));
+            var cellSize = settings.Size / cells;
+
+            // Points keep half a separation away from their cell border, so no two can come too close.
+            var jitter = Mathf.Max(0f, cellSize - minSeparation);
+            var margin = (cellSize - jitter) * 0.5f;
+
+            candidates.Clear();
+            for (var row = 0; row < cells; row++)
+            {
+                for (var column = 0; column < cells; column++)
+                {
+                    candidates.Add(new Vector2(column * cellSize + margin + rng.NextFloat01() * jitter,
+                        row * cellSize + margin + rng.NextFloat01() * jitter));
+                }
+            }
+
             rng.Shuffle(candidates);
             return streamSeed;
         }
