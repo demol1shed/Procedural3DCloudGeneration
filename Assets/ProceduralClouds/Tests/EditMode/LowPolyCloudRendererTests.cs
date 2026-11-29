@@ -4,6 +4,8 @@ using ProceduralClouds.Core.Simulation;
 using ProceduralClouds.Rendering.LowPoly;
 using ProceduralClouds.Rendering.Pooling;
 using UnityEngine;
+using UnityEngine.TestTools.Constraints;
+using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace ProceduralClouds.Tests.EditMode
 {
@@ -125,6 +127,18 @@ namespace ProceduralClouds.Tests.EditMode
                     Assert.That(slot.Transform.localScale, Is.EqualTo(Vector3.one * cloud.Fade));
                 }
             }
+        }
+
+        [Test]
+        public void WarmedUpRebuildAndMotionSyncAllocateNothing()
+        {
+            var sky = new CloudSkySimulation(TestSkySettings.Create());
+            var style = TestStyleSettings.Create();
+            renderer.Rebuild(sky, style, true);
+            renderer.SyncMotion(sky);
+
+            Assert.That(() => renderer.Rebuild(sky, style, true), Is.Not.AllocatingGCMemory());
+            Assert.That(() => renderer.SyncMotion(sky), Is.Not.AllocatingGCMemory());
         }
 
         private static int CountPooledMeshes() =>
