@@ -24,20 +24,29 @@ namespace ProceduralClouds.Rendering.Pooling
 
         public CloudSlot this[int index] => slots[index];
 
-        /// <summary>Creates missing slots and hides surplus ones. New slots start hidden.</summary>
-        public void EnsureCount(int count)
+        /// <summary>
+        /// Activates one slot per signature, creating missing ones, and reorders them so that a mesh already
+        /// built for a signature moves to its index. Surplus slots are hidden but keep their mesh. New slots
+        /// start hidden.
+        /// </summary>
+        public void Arrange(IReadOnlyList<int> signatures)
         {
-            while (slots.Count < count)
+            while (slots.Count < signatures.Count)
             {
                 slots.Add(new CloudSlot(material));
             }
 
-            for (var i = count; i < slots.Count; i++)
+            for (var i = 0; i < signatures.Count; i++)
+            {
+                MoveMatchingSlot(i, signatures);
+            }
+
+            for (var i = signatures.Count; i < slots.Count; i++)
             {
                 slots[i].SetVisible(false);
             }
 
-            ActiveCount = count;
+            ActiveCount = signatures.Count;
         }
 
         /// <summary>Marks every mesh, including hidden ones, as outdated.</summary>
@@ -59,6 +68,27 @@ namespace ProceduralClouds.Rendering.Pooling
 
             slots.Clear();
             ActiveCount = 0;
+        }
+
+        // Clouds change index when others appear or vanish, so meshes are matched by content, not position.
+        // A linear search stays cheap at the simulation's limit of 512 clouds.
+        private void MoveMatchingSlot(int target, IReadOnlyList<int> signatures)
+        {
+            if (slots[target].Signature == signatures[target])
+            {
+                return;
+            }
+
+            for (var i = 0; i < slots.Count; i++)
+            {
+                // An earlier slot that matches its own index is already taken.
+                var isTaken = i < target && slots[i].Signature == signatures[i];
+                if (!isTaken && slots[i].Signature == signatures[target])
+                {
+                    (slots[i], slots[target]) = (slots[target], slots[i]);
+                    return;
+                }
+            }
         }
 
         private static void Release(Object target)

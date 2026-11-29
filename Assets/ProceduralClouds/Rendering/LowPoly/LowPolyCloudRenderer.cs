@@ -17,6 +17,7 @@ namespace ProceduralClouds.Rendering.LowPoly
         private readonly List<Vector3> vertices = new List<Vector3>();
         private readonly List<Color32> colors = new List<Color32>();
         private readonly List<int> triangles = new List<int>();
+        private readonly List<int> signatures = new List<int>();
 
         private int noiseSeed;
 
@@ -49,21 +50,25 @@ namespace ProceduralClouds.Rendering.LowPoly
                 pool.InvalidateMeshes();
             }
 
-            pool.EnsureCount(sky.Clouds.Count);
+            signatures.Clear();
             for (var i = 0; i < sky.Clouds.Count; i++)
             {
-                var cloud = sky.Clouds[i];
-                var slot = pool[i];
-                var signature = ComputeSignature(cloud, sky.Puffs);
+                signatures.Add(ComputeSignature(sky.Clouds[i], sky.Puffs));
+            }
 
-                // Wind and altitude only move clouds, so their meshes stay as they are.
-                if (slot.Signature == signature)
+            pool.Arrange(signatures);
+            for (var i = 0; i < signatures.Count; i++)
+            {
+                var slot = pool[i];
+
+                // Wind, altitude and coverage leave most blueprints alone, so their meshes are reused.
+                if (slot.Signature == signatures[i])
                 {
                     continue;
                 }
 
-                FillMesh(slot.Mesh, cloud, sky.Puffs, settings);
-                slot.Signature = signature;
+                FillMesh(slot.Mesh, sky.Clouds[i], sky.Puffs, settings);
+                slot.Signature = signatures[i];
             }
         }
 

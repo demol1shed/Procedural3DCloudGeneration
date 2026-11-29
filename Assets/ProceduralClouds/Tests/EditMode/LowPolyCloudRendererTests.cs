@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using ProceduralClouds.Core.Math;
 using ProceduralClouds.Core.Simulation;
 using ProceduralClouds.Rendering.LowPoly;
 using ProceduralClouds.Rendering.Pooling;
@@ -75,6 +77,36 @@ namespace ProceduralClouds.Tests.EditMode
         }
 
         [Test]
+        public void CoverageChangesBuildOnlyTheAddedClouds()
+        {
+            var settings = TestSkySettings.Create();
+            var style = TestStyleSettings.Create();
+            settings.Coverage = 0.45f;
+            var sky = new CloudSkySimulation(settings);
+            renderer.Rebuild(sky, style, true);
+            var sparseCount = sky.Clouds.Count;
+
+            settings.Coverage = 0.75f;
+            sky.Generate(settings);
+            renderer.Rebuild(sky, style, false);
+            var denseCount = sky.Clouds.Count;
+
+            Assert.That(denseCount, Is.GreaterThan(sparseCount));
+            Assert.That(renderer.MeshBuildCount, Is.EqualTo(denseCount));
+            AssertEverySlotShowsItsCloud(sky, style);
+
+            settings.Coverage = 0.45f;
+            sky.Generate(settings);
+            renderer.Rebuild(sky, style, false);
+            settings.Coverage = 0.75f;
+            sky.Generate(settings);
+            renderer.Rebuild(sky, style, false);
+
+            Assert.That(renderer.MeshBuildCount, Is.EqualTo(denseCount), "hidden meshes must be reused");
+            AssertEverySlotShowsItsCloud(sky, style);
+        }
+
+        [Test]
         public void ForcedRebuildAlsoOutdatesHiddenSlots()
         {
             var settings = TestSkySettings.Create();
@@ -139,6 +171,21 @@ namespace ProceduralClouds.Tests.EditMode
 
             Assert.That(() => renderer.Rebuild(sky, style, true), Is.Not.AllocatingGCMemory());
             Assert.That(() => renderer.SyncMotion(sky), Is.Not.AllocatingGCMemory());
+        }
+
+        private void AssertEverySlotShowsItsCloud(CloudSkySimulation sky, LowPolyCloudSettings style)
+        {
+            var sphere = IcosphereBuilder.Build(style.Subdivisions);
+            var noise = new NoiseField(style.NoiseSeed);
+            var vertices = new List<Vector3>();
+            var colors = new List<Color32>();
+            var triangles = new List<int>();
+            for (var i = 0; i < sky.Clouds.Count; i++)
+            {
+                LowPolyCloudMeshBuilder.Build(sky.Clouds[i], sky.Puffs, style, sphere, noise, vertices, colors,
+                    triangles);
+                Assert.That(renderer.Pool[i].Mesh.vertices, Is.EqualTo(vertices.ToArray()), $"cloud {i}");
+            }
         }
 
         private static int CountPooledMeshes() =>
