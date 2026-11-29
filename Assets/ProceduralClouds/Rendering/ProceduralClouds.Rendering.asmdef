@@ -1,0 +1,16 @@
+{
+    "name": "ProceduralClouds.Rendering",
+    "rootNamespace": "ProceduralClouds.Rendering",
+    "references": [
+        "ProceduralClouds.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
