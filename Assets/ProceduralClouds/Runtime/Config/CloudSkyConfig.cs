@@ -99,6 +99,13 @@ namespace ProceduralClouds.Runtime.Config
             WindSpeed = windSpeed,
         };
 
-        private void OnValidate() => Revision++;
+        private void OnValidate()
+        {
+            Revision++;
+#if UNITY_EDITOR
+            // Editing an asset is not a scene change, so Edit Mode would not call Update on its own.
+            UnityEditor.EditorApplication.QueuePlayerLoopUpdate();
+#endif
+        }
     }
 }
