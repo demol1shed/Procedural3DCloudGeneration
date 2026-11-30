@@ -53,12 +53,14 @@ Assets/
     │   ├── ProceduralClouds.Core.asmdef
     │   ├── Data/               # CloudData, PuffData, SkyBounds, WindState
     │   ├── Math/               # DeterministicRng, NoiseField, PoissonSampler
-    │   └── Simulation/         # CloudSkySimulation, LifecycleUpdater
+    │   ├── Simulation/         # CloudSkySimulation, LifecycleUpdater
+    │   └── Environment/        # EnvironmentSettings, TerrainHeightField, EnvironmentLayout
     ├── Rendering/
     │   ├── ProceduralClouds.Rendering.asmdef
     │   ├── Abstractions/       # ICloudStyleRenderer, CloudRenderContext
     │   ├── Pooling/            # CloudObjectPool, ProceduralMeshCache
     │   ├── LowPoly/            # IcosphereBuilder, LowPolyCloudMeshBuilder, LowPolyCloudRenderer
+    │   ├── Environment/        # EnvironmentRenderer, terrain/tree/rock mesh builders
     │   ├── Toon/               # ToonCloudRenderer, URP Toon shaders/materials
     │   └── Volumetric/         # VolumetricCloudRenderer, URP volumetric shaders/configs
     ├── Runtime/
@@ -108,6 +110,14 @@ Assets/
 - Wire object pooling and reusable `Mesh` instances so live Inspector slider drags run smoothly without GC spikes or leaks.
 - Create default `LowPoly_Default` profile and tune lighting/skybox in `CloudShowcase.unity`.
 - **Exit Criteria:** Adjusting Seed, Density, Clustering, and Wind Speed in Play Mode updates clouds smoothly at stable frame rate; EditMode mesh validation tests pass; zero memory leaks on repeated regeneration.
+
+### Phase 2.5 — Low Poly Showcase Environment
+**Goal:** Give the showcase a low poly world beneath the clouds: open plains, a ring of mountains, tree groves and scattered rocks.
+- Generate a seeded, flat-shaded terrain height field: a flat central valley under the sky bounds, rising into ridged mountains beyond it.
+- Scatter trees (clustered by a forest mask, limited by tree line and slope) and rocks with spaced placement, seated on the faceted terrain surface.
+- Build terrain, trees and rocks into one reusable mesh drawn with the existing low poly vertex-colour shader; regenerate only when the `Environment_Default` profile changes.
+- Keep environment math in `ProceduralClouds.Core.Environment` and mesh building in `ProceduralClouds.Rendering.Environment`; the sky simulation stays untouched.
+- **Exit Criteria:** The same seed always yields an identical layout; trees and rocks sit on the faceted surface, neither floating nor sunk; profile edits regenerate the environment in Edit and Play Mode; the environment mesh/object count is unchanged after leaving Play Mode and after a domain reload; EditMode tests pass; zero console errors and warnings.
 
 ### Phase 3 — Style Abstraction & Toon / Stylized Renderer (Video #2)
 **Goal:** Prove the decoupled architecture by hot-swapping visual styles mid-simulation.
