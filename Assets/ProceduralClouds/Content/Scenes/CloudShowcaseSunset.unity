@@ -507,6 +507,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2081450127}
   - component: {fileID: 2081450126}
+  - component: {fileID: 2081450128}
   m_Layer: 0
   m_Name: CloudSky
   m_TagString: Untagged
@@ -543,6 +544,23 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2081450128
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2081450125}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6d6086f09dbe937486cdc10a2654f96, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ProceduralClouds.Runtime::ProceduralClouds.Runtime.Controllers.CloudStyleHotkey
+  controller: {fileID: 2081450126}
+  presets:
+  - {fileID: 11400000, guid: 077d053e791a6029493f94e5b9605486, type: 2}
+  - {fileID: 11400000, guid: 7933a9c396a118b99990f52a3c762b46, type: 2}
+  switchKey: 34
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

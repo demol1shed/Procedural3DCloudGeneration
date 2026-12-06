@@ -3,7 +3,8 @@
     "rootNamespace": "ProceduralClouds.Runtime",
     "references": [
         "ProceduralClouds.Core",
-        "ProceduralClouds.Rendering"
+        "ProceduralClouds.Rendering",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
