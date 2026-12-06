@@ -26,7 +26,7 @@ namespace ProceduralClouds.Rendering.LowPoly
             colors.Clear();
             triangles.Clear();
 
-            var cloudTop = FindTop(cloud, puffs);
+            var cloudTop = CloudShape.FindTop(cloud, puffs);
             Span<Vector3> shell = stackalloc Vector3[sphere.Directions.Count];
             for (var i = 0; i < cloud.PuffCount; i++)
             {
@@ -34,18 +34,6 @@ namespace ProceduralClouds.Rendering.LowPoly
                 ShapePuff(puffs[cloud.PuffStartIndex + i], cloud.AnchorPosition, settings, sphere, noise, shell);
                 AppendSplitFaces(shell, sphere.Triangles, cloudTop, settings, vertices, colors, triangles);
             }
-        }
-
-        private static float FindTop(in CloudData cloud, IReadOnlyList<PuffData> puffs)
-        {
-            var top = 0f;
-            for (var i = 0; i < cloud.PuffCount; i++)
-            {
-                var puff = puffs[cloud.PuffStartIndex + i];
-                top = Mathf.Max(top, puff.LocalOffset.y + puff.Radius);
-            }
-
-            return top;
         }
 
         private static void ShapePuff(in PuffData puff, Vector2 anchor, in LowPolyCloudSettings settings,
@@ -66,27 +54,9 @@ namespace ProceduralClouds.Rendering.LowPoly
 
                 // Remaps [0, 1] to [-1, 1] so puffs both swell and dent.
                 point += direction * ((density * 2f - 1f) * amplitude);
-                point.y = FlattenBottom(point.y, smoothingHeight);
+                point.y = CloudShape.FlattenBottom(point.y, smoothingHeight);
                 shell[i] = point;
             }
-        }
-
-        // Exactly 0 below the base. The cubic leaves 0 with no slope and meets y = x at the smoothing
-        // height with slope 1, rounding the rim without lifting any part of the flat bottom.
-        private static float FlattenBottom(float height, float smoothingHeight)
-        {
-            if (height <= 0f)
-            {
-                return 0f;
-            }
-
-            if (height >= smoothingHeight)
-            {
-                return height;
-            }
-
-            var t = height / smoothingHeight;
-            return height * t * (2f - t);
         }
 
         private static void AppendSplitFaces(ReadOnlySpan<Vector3> shell, IReadOnlyList<int> faces, float cloudTop,

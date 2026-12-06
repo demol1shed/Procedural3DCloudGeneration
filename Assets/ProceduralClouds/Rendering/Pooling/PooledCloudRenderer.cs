@@ -18,8 +18,12 @@ namespace ProceduralClouds.Rendering.Pooling
 
         protected PooledCloudRenderer(Material material)
         {
+            CloudMaterial = material;
             pool = new CloudObjectPool(material);
         }
+
+        /// <summary>The material every cloud is drawn with. Null in tests.</summary>
+        protected Material CloudMaterial { get; }
 
         internal CloudObjectPool Pool => pool;
 
