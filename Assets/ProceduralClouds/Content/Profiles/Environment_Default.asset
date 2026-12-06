@@ -13,26 +13,26 @@ MonoBehaviour:
   m_Name: Environment_Default
   m_EditorClassIdentifier: ProceduralClouds.Runtime::ProceduralClouds.Runtime.Config.EnvironmentProfile
   material: {fileID: 2100000, guid: 170fc42ae6b7ab115bffa2d63dadfb95, type: 2}
-  seed: 1
-  size: 3200
-  gridResolution: 120
-  plainsHeight: 15
-  valleyRadius: 1000
-  mountainFalloff: 300
-  mountainHeight: 350
-  mountainNoiseCells: 6
-  mountainSharpness: 2
-  treeMinSeparation: 20
-  forestCoverage: 0.45
-  treeLineHeight: 150
+  seed: 5
+  size: 3540
+  gridResolution: 256
+  plainsHeight: 4.5
+  valleyRadius: 1165
+  mountainFalloff: 329
+  mountainHeight: 626
+  mountainNoiseCells: 5
+  mountainSharpness: 2.3
+  treeMinSeparation: 33
+  forestCoverage: 0.522
+  treeLineHeight: 346
   treeMaxSlopeDegrees: 30
   treeHeightMin: 8
-  treeHeightMax: 16
-  maxTreeCount: 2000
-  rockMinSeparation: 60
-  rockChance: 0.3
+  treeHeightMax: 50
+  maxTreeCount: 4842
+  rockMinSeparation: 32
+  rockChance: 0.254
   rockSizeMin: 3
-  rockSizeMax: 10
+  rockSizeMax: 24.6
   maxRockCount: 300
   grassColor: {r: 0.45, g: 0.62, b: 0.3, a: 1}
   cliffColor: {r: 0.5, g: 0.46, b: 0.42, a: 1}
