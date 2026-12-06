@@ -37,7 +37,7 @@ namespace ProceduralClouds.Tests.EditMode
             for (var seed = 0; seed < 20; seed++)
             {
                 sky.Generate(TestSkySettings.Create(seed));
-                renderer.Rebuild(sky, TestStyleSettings.Create(), false);
+                Rebuild(TestStyleSettings.Create(), sky, false);
                 largestSky = Mathf.Max(largestSky, sky.Clouds.Count);
 
                 Assert.That(renderer.Pool.ActiveCount, Is.EqualTo(sky.Clouds.Count));
@@ -63,14 +63,14 @@ namespace ProceduralClouds.Tests.EditMode
         {
             var settings = TestSkySettings.Create();
             var sky = new CloudSkySimulation(settings);
-            renderer.Rebuild(sky, TestStyleSettings.Create(), false);
+            Rebuild(TestStyleSettings.Create(), sky, false);
             var built = renderer.MeshBuildCount;
 
             settings.WindSpeed = 55f;
             settings.WindHeadingDegrees = 200f;
             sky.Tick(3f);
             sky.Generate(settings);
-            renderer.Rebuild(sky, TestStyleSettings.Create(), false);
+            Rebuild(TestStyleSettings.Create(), sky, false);
 
             Assert.That(built, Is.EqualTo(sky.Clouds.Count));
             Assert.That(renderer.MeshBuildCount, Is.EqualTo(built));
@@ -83,12 +83,12 @@ namespace ProceduralClouds.Tests.EditMode
             var style = TestStyleSettings.Create();
             settings.Coverage = 0.45f;
             var sky = new CloudSkySimulation(settings);
-            renderer.Rebuild(sky, style, true);
+            Rebuild(style, sky, true);
             var sparseCount = sky.Clouds.Count;
 
             settings.Coverage = 0.75f;
             sky.Generate(settings);
-            renderer.Rebuild(sky, style, false);
+            Rebuild(style, sky, false);
             var denseCount = sky.Clouds.Count;
 
             Assert.That(denseCount, Is.GreaterThan(sparseCount));
@@ -97,10 +97,10 @@ namespace ProceduralClouds.Tests.EditMode
 
             settings.Coverage = 0.45f;
             sky.Generate(settings);
-            renderer.Rebuild(sky, style, false);
+            Rebuild(style, sky, false);
             settings.Coverage = 0.75f;
             sky.Generate(settings);
-            renderer.Rebuild(sky, style, false);
+            Rebuild(style, sky, false);
 
             Assert.That(renderer.MeshBuildCount, Is.EqualTo(denseCount), "hidden meshes must be reused");
             AssertEverySlotShowsItsCloud(sky, style);
@@ -112,17 +112,17 @@ namespace ProceduralClouds.Tests.EditMode
             var settings = TestSkySettings.Create();
             var sky = new CloudSkySimulation(settings);
             var style = TestStyleSettings.Create();
-            renderer.Rebuild(sky, style, false);
+            Rebuild(style, sky, false);
             var fullCount = sky.Clouds.Count;
 
             settings.MaxCloudCount = 1;
             sky.Generate(settings);
             style.Subdivisions = 0;
-            renderer.Rebuild(sky, style, true);
+            Rebuild(style, sky, true);
 
             settings.MaxCloudCount = 64;
             sky.Generate(settings);
-            renderer.Rebuild(sky, style, false);
+            Rebuild(style, sky, false);
 
             for (var i = 0; i < fullCount; i++)
             {
@@ -137,7 +137,7 @@ namespace ProceduralClouds.Tests.EditMode
             settings.WindHeadingDegrees = 90f;
             settings.WindSpeed = 1f;
             var sky = new CloudSkySimulation(settings);
-            renderer.Rebuild(sky, TestStyleSettings.Create(), false);
+            Rebuild(TestStyleSettings.Create(), sky, false);
 
             // Drifts one cloud exactly onto the border, where it is fully faded.
             var border = Enumerable.Range(0, sky.Clouds.Count)
@@ -166,11 +166,17 @@ namespace ProceduralClouds.Tests.EditMode
         {
             var sky = new CloudSkySimulation(TestSkySettings.Create());
             var style = TestStyleSettings.Create();
-            renderer.Rebuild(sky, style, true);
+            Rebuild(style, sky, true);
             renderer.SyncMotion(sky);
 
-            Assert.That(() => renderer.Rebuild(sky, style, true), Is.Not.AllocatingGCMemory());
+            Assert.That(() => Rebuild(style, sky, true), Is.Not.AllocatingGCMemory());
             Assert.That(() => renderer.SyncMotion(sky), Is.Not.AllocatingGCMemory());
+        }
+
+        private void Rebuild(LowPolyCloudSettings style, CloudSkySimulation sky, bool force)
+        {
+            renderer.Configure(style);
+            renderer.Rebuild(sky, force);
         }
 
         private void AssertEverySlotShowsItsCloud(CloudSkySimulation sky, LowPolyCloudSettings style)

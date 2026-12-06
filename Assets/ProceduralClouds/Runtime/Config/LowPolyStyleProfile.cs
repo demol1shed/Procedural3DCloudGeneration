@@ -1,3 +1,4 @@
+using ProceduralClouds.Rendering.Abstractions;
 using ProceduralClouds.Rendering.LowPoly;
 using UnityEngine;
 
@@ -5,12 +6,8 @@ namespace ProceduralClouds.Runtime.Config
 {
     /// <summary>Authorable look of the low poly clouds. Simulation settings do not belong here.</summary>
     [CreateAssetMenu(menuName = "Procedural Clouds/Low Poly Style", fileName = "LowPolyStyleProfile")]
-    public sealed class LowPolyStyleProfile : ScriptableObject
+    public sealed class LowPolyStyleProfile : CloudStyleProfile
     {
-        [Header("Rendering")]
-        [Tooltip("Material of a vertex colour cloud shader. No clouds are drawn without it.")]
-        [SerializeField] private Material material = null;
-
         [Header("Facets")]
         [Tooltip("Icosphere detail per puff. Level 0 needs a higher bottom sink ratio to keep flat bottoms.")]
         [Range(0, 2)]
@@ -42,10 +39,11 @@ namespace ProceduralClouds.Runtime.Config
         [Tooltip("Face colour at the condensation base.")]
         [SerializeField] private Color bottomColor = new Color(0.55f, 0.62f, 0.75f);
 
-        public Material Material => material;
+        public override ICloudStyleRenderer CreateRenderer() => new LowPolyCloudRenderer(Material);
 
-        /// <summary>Changes whenever the asset is edited in the Inspector.</summary>
-        public int Revision { get; private set; }
+        public override void Configure(ICloudStyleRenderer renderer) =>
+            // The controller only passes renderers this profile created.
+            ((LowPolyCloudRenderer)renderer).Configure(ToSettings());
 
         public LowPolyCloudSettings ToSettings() => new LowPolyCloudSettings
         {
@@ -58,14 +56,5 @@ namespace ProceduralClouds.Runtime.Config
             TopColor = topColor,
             BottomColor = bottomColor,
         };
-
-        private void OnValidate()
-        {
-            Revision++;
-#if UNITY_EDITOR
-            // Editing an asset is not a scene change, so Edit Mode would not call Update on its own.
-            UnityEditor.EditorApplication.QueuePlayerLoopUpdate();
-#endif
-        }
     }
 }

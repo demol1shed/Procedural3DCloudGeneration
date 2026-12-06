@@ -1,5 +1,5 @@
 using ProceduralClouds.Core.Simulation;
-using ProceduralClouds.Rendering.LowPoly;
+using ProceduralClouds.Rendering.Abstractions;
 using ProceduralClouds.Runtime.Config;
 using UnityEngine;
 
@@ -13,18 +13,25 @@ namespace ProceduralClouds.Runtime.Controllers
         [SerializeField] private CloudSkyConfig config = null;
 
         [Tooltip("Look of the clouds. Nothing is rendered while unassigned.")]
-        [SerializeField] private LowPolyStyleProfile style = null;
+        [SerializeField] private CloudStyleProfile style = null;
 
         private CloudSkySimulation simulation;
         private int builtRevision;
         private int skyVersion;
         private bool isDirty;
 
-        private LowPolyCloudRenderer cloudRenderer;
-        private LowPolyStyleProfile renderedStyle;
+        private ICloudStyleRenderer cloudRenderer;
+        private CloudStyleProfile renderedStyle;
         private Material renderedMaterial;
         private int renderedStyleRevision;
         private int renderedSkyVersion;
+
+        /// <summary>The style showing the sky. Assigning another one swaps the renderer on the next update.</summary>
+        public CloudStyleProfile Style
+        {
+            get => style;
+            set => style = value;
+        }
 
         /// <summary>The up-to-date sky, built on first access. Null while no config is assigned.</summary>
         public CloudSkySimulation Simulation
@@ -83,23 +90,24 @@ namespace ProceduralClouds.Runtime.Controllers
                 return;
             }
 
-            if (renderedMaterial != style.Material)
+            // A renderer belongs to one style and material, so changing either starts a fresh one.
+            if (renderedStyle != style || renderedMaterial != style.Material)
             {
                 ReleaseRenderer();
             }
 
-            var isStyleChanged = cloudRenderer == null || renderedStyle != style ||
-                                 renderedStyleRevision != style.Revision;
+            var isStyleChanged = cloudRenderer == null || renderedStyleRevision != style.Revision;
             if (cloudRenderer == null)
             {
+                renderedStyle = style;
                 renderedMaterial = style.Material;
-                cloudRenderer = new LowPolyCloudRenderer(renderedMaterial);
+                cloudRenderer = style.CreateRenderer();
             }
 
             if (isStyleChanged || renderedSkyVersion != skyVersion)
             {
-                cloudRenderer.Rebuild(sky, style.ToSettings(), isStyleChanged);
-                renderedStyle = style;
+                style.Configure(cloudRenderer);
+                cloudRenderer.Rebuild(sky, isStyleChanged);
                 renderedStyleRevision = style.Revision;
                 renderedSkyVersion = skyVersion;
             }
