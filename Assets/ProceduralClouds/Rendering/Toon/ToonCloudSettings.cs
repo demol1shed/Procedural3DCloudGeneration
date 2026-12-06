@@ -6,8 +6,8 @@ namespace ProceduralClouds.Rendering.Toon
     public struct ToonCloudSettings
     {
         // Shared vertices keep a 10-puff cloud at 6420 vertices, far inside the 16-bit mesh index range.
-        internal const int MaxSubdivisions = 3;
-        internal const int MaxShadowSteps = 6;
+        public const int MaxSubdivisions = 3;
+        public const int MaxShadowSteps = 6;
         private const float MinRimPower = 0.1f;
 
         public int Subdivisions;

@@ -6,8 +6,8 @@ Shader "ProceduralClouds/ToonCloud"
     {
         _ShadowSteps ("Shadow Steps", Range(1, 6)) = 3
         _HighlightTint ("Highlight Tint", Color) = (1, 0.97, 0.9, 1)
-        _WarmShadowColor ("Warm Shadow (cloud top)", Color) = (0.85, 0.72, 0.75, 1)
-        _CoolShadowColor ("Cool Shadow (cloud base)", Color) = (0.55, 0.62, 0.8, 1)
+        _WarmShadowColor ("Warm Shadow (cloud top)", Color) = (0.72, 0.58, 0.66, 1)
+        _CoolShadowColor ("Cool Shadow (cloud base)", Color) = (0.42, 0.5, 0.7, 1)
         _RimColor ("Rim Color", Color) = (1, 0.9, 0.8, 1)
         _RimPower ("Rim Power", Range(0.1, 8)) = 3
     }
@@ -98,8 +98,11 @@ Shader "ProceduralClouds/ToonCloud"
                 half3 shadowColor = lerp(_CoolShadowColor.rgb, _WarmShadowColor.rgb, input.height);
                 half3 albedo = lerp(shadowColor, _HighlightTint.rgb, band);
 
-                half3 ambient = SampleSHPixel(half3(0, 0, 0), normalWS);
-                half3 color = albedo * (mainLight.color + ambient * 0.5h);
+                // Only half of the sun's hue tints the bands. Its intensity would push every band to white
+                // and erase the steps, so the palette alone decides how bright each band is.
+                half3 sunHue = mainLight.color / max(max(mainLight.color.r, mainLight.color.g),
+                    max(mainLight.color.b, 0.001h));
+                half3 color = albedo * lerp(half3(1, 1, 1), sunHue, 0.5h);
 
                 half3 viewDirectionWS = GetWorldSpaceNormalizeViewDir(input.positionWS);
                 half rim = pow(1.0h - saturate(dot(normalWS, viewDirectionWS)), _RimPower);
