@@ -16,12 +16,12 @@ MonoBehaviour:
   boundsSize: {x: 1000, y: 150, z: 1000}
   condensationBaseAltitude: 120
   edgeFadeWidth: 100
-  minSeparation: 165
-  coverage: 0.52
-  noiseCells: 3
-  noiseOctaves: 3
-  maxCloudCount: 64
-  puffCountMin: 8
+  minSeparation: 137
+  coverage: 0.64
+  noiseCells: 5
+  noiseOctaves: 5
+  maxCloudCount: 512
+  puffCountMin: 7
   puffCountMax: 10
   puffRadiusMin: 24
   puffRadiusMax: 36
