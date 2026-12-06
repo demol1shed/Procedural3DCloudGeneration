@@ -105,36 +105,12 @@ Shader "ProceduralClouds/LowPolyCloud"
             ColorMask 0
 
             HLSLPROGRAM
-            #pragma vertex Vert
-            #pragma fragment Frag
+            #pragma vertex ShadowCasterVert
+            #pragma fragment ShadowCasterFrag
 
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
 
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
-
-            // Set by URP while it renders shadow maps.
-            float3 _LightDirection;
-            float3 _LightPosition;
-
-            float4 Vert(float4 positionOS : POSITION, float3 normalOS : NORMAL) : SV_POSITION
-            {
-                float3 positionWS = TransformObjectToWorld(positionOS.xyz);
-                float3 normalWS = TransformObjectToWorldNormal(normalOS);
-
-                #if _CASTING_PUNCTUAL_LIGHT_SHADOW
-                    float3 lightDirectionWS = normalize(_LightPosition - positionWS);
-                #else
-                    float3 lightDirectionWS = _LightDirection;
-                #endif
-
-                float4 positionCS = TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, lightDirectionWS));
-                return ApplyShadowClamping(positionCS);
-            }
-
-            half4 Frag() : SV_Target
-            {
-                return 0;
-            }
+            #include "CloudShadowDepthPasses.hlsl"
             ENDHLSL
         }
 
@@ -147,18 +123,10 @@ Shader "ProceduralClouds/LowPolyCloud"
             ColorMask R
 
             HLSLPROGRAM
-            #pragma vertex Vert
-            #pragma fragment Frag
+            #pragma vertex DepthOnlyVert
+            #pragma fragment DepthOnlyFrag
 
-            float4 Vert(float4 positionOS : POSITION) : SV_POSITION
-            {
-                return TransformObjectToHClip(positionOS.xyz);
-            }
-
-            half Frag(float4 positionCS : SV_POSITION) : SV_Target
-            {
-                return positionCS.z;
-            }
+            #include "CloudShadowDepthPasses.hlsl"
             ENDHLSL
         }
 
@@ -171,29 +139,10 @@ Shader "ProceduralClouds/LowPolyCloud"
             ZWrite On
 
             HLSLPROGRAM
-            #pragma vertex Vert
-            #pragma fragment Frag
+            #pragma vertex DepthNormalsVert
+            #pragma fragment DepthNormalsFrag
 
-            struct Varyings
-            {
-                float4 positionCS : SV_POSITION;
-                half3 normalWS : TEXCOORD0;
-            };
-
-            Varyings Vert(float4 positionOS : POSITION, float3 normalOS : NORMAL)
-            {
-                Varyings output;
-                output.positionCS = TransformObjectToHClip(positionOS.xyz);
-                output.normalWS = TransformObjectToWorldNormal(normalOS);
-                return output;
-            }
-
-            // shortcut: unpacked normals suit the forward paths; add _GBUFFER_NORMALS_OCT encoding
-            // if the renderer switches to Deferred.
-            half4 Frag(Varyings input) : SV_Target
-            {
-                return half4(normalize(input.normalWS), 0.0h);
-            }
+            #include "CloudShadowDepthPasses.hlsl"
             ENDHLSL
         }
     }
